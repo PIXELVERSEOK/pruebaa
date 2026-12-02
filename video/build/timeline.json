@@ -2,7 +2,7 @@
  "fps": 60,
  "width": 1920,
  "height": 1080,
- "total": 89.752,
+ "total": 63.971,
  "scenes": [
   {
    "name": "hook",
@@ -16,66 +16,66 @@
    "name": "intro",
    "narr": 1,
    "start": 2.4,
-   "end": 14.334,
+   "end": 10.634,
    "narr_start": 3.3,
-   "narr_end": 13.434,
-   "narr_dur": 10.134,
+   "narr_end": 9.734,
+   "narr_dur": 6.434,
    "cut": true
   },
   {
    "name": "despiece",
    "narr": 2,
-   "start": 13.834,
-   "end": 24.578,
-   "narr_start": 14.534,
-   "narr_end": 23.878,
-   "narr_dur": 9.344
+   "start": 10.134,
+   "end": 18.619,
+   "narr_start": 10.834,
+   "narr_end": 17.919,
+   "narr_dur": 7.084
   },
   {
    "name": "cpu",
    "narr": 3,
-   "start": 24.078,
-   "end": 36.702,
-   "narr_start": 24.778,
-   "narr_end": 36.002,
-   "narr_dur": 11.224
+   "start": 18.119,
+   "end": 26.834,
+   "narr_start": 18.819,
+   "narr_end": 26.134,
+   "narr_dur": 7.315
   },
   {
    "name": "ram",
    "narr": 4,
-   "start": 36.202,
-   "end": 48.895,
-   "narr_start": 36.902,
-   "narr_end": 48.195,
-   "narr_dur": 11.293
+   "start": 26.334,
+   "end": 34.759,
+   "narr_start": 27.034,
+   "narr_end": 34.059,
+   "narr_dur": 7.025
   },
   {
    "name": "gpu",
    "narr": 5,
-   "start": 48.395,
-   "end": 60.041,
-   "narr_start": 49.095,
-   "narr_end": 59.341,
-   "narr_dur": 10.245
+   "start": 34.259,
+   "end": 42.188,
+   "narr_start": 34.959,
+   "narr_end": 41.488,
+   "narr_dur": 6.528
   },
   {
    "name": "ssd",
    "narr": 6,
-   "start": 59.541,
-   "end": 73.961,
-   "narr_start": 60.241,
-   "narr_end": 73.261,
-   "narr_dur": 13.02
+   "start": 41.688,
+   "end": 51.358,
+   "narr_start": 42.388,
+   "narr_end": 50.658,
+   "narr_dur": 8.271
   },
   {
    "name": "final",
    "narr": 7,
-   "start": 73.461,
-   "end": 89.752,
-   "narr_start": 74.461,
-   "narr_end": 86.152,
-   "narr_dur": 11.692,
-   "cta_t": 8.656
+   "start": 50.858,
+   "end": 63.971,
+   "narr_start": 51.858,
+   "narr_end": 60.371,
+   "narr_dur": 8.513,
+   "cta_t": 5.812
   }
  ]
 }

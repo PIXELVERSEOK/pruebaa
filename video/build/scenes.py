@@ -740,10 +740,10 @@ def scene_final(t, s):
     kinetic_text(c, 'PN64', 960, 215, t, 3.1, stagger=0.09, dur=0.7, size=150, fname='extrabold', color=C['white'], tracking=4, dy=46, blur=14, glow=C['violet'], glow_gain=0.5, scale_from=1.25)
     kinetic_text(c, 'PEQUEÑA POR FUERA · POTENTE POR DENTRO', 960, 890, t, 3.9, stagger=0.02, dur=0.5, size=28, fname='mono_med', color=C['ice'], tracking=6, dy=16, blur=6, scale_from=1.0)
     items = [('CORE 12.ª GEN', 'cpu'), ('16 GB DDR5', 'ram'), ('INTEL UHD', 'gpu'), ('SSD 480 GB', 'ssd')]
-    cta = s.get('cta_t', 7.6)
+    cta = s.get('cta_t', 7.6) + 0.5          # let the spec strip breathe before the CTA replaces it
     strip = 1 - smoothstep(cta - 0.4, cta, t)
     for k, (lab, kind) in enumerate(items):
-        q = clamp01((t - 4.6 - 0.25 * k) / 0.5)
+        q = clamp01((t - 4.3 - 0.22 * k) / 0.5)
         if q <= 0 or strip <= 0.01:
             continue
         e = ease_out_back(q) * strip; x = 960 + (k - 1.5) * 300; y = 966

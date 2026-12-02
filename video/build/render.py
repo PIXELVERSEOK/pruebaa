@@ -22,6 +22,7 @@ def main():
     ap.add_argument('--mux', action='store_true')
     ap.add_argument('--bench', type=int, default=0)
     ap.add_argument('--crf', default='20')
+    ap.add_argument('--preset', default='slow')
     ap.add_argument('--f0', type=int, default=-1)
     ap.add_argument('--f1', type=int, default=-1)
     ap.add_argument('--out', default='')

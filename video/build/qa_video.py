@@ -30,7 +30,7 @@ print('FRAME COUNT', 'OK' if abs(frames - exp) <= 1 else f'MISMATCH (expected {e
       '| PEAK', 'OK' if np.abs(a).max() < 0.999 else 'CLIPPING')
 
 # contact sheet straight from the encoded file (checks the real encode + chunk joins)
-bounds = [1077, 2154, 3231, 4308]   # chunk boundaries of the YouTube edition render
+bounds = [960, 1920, 2880]   # chunk boundaries of the current render (4 x ~960 frames)
 times = [0.6, 4.0, 9.0, 12.3, 15.5, 17.6] + [b / 60 - 0.02 for b in bounds] + [b / 60 + 0.02 for b in bounds]
 times += [24.0, 31.0, 36.0, 41.0, 47.0, 53.0, 57.5, 60.9, 62.8, 66.0, 70.6]
 times = sorted(set(times))

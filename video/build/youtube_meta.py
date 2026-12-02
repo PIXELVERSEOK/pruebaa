@@ -17,7 +17,7 @@ chapters = '\n'.join(f'{ts(s["start"])} {CHAPTERS.get(s["name"], s["name"])}' fo
 total = ts(TL['total'])
 doc = f"""# ASUS PN64 por dentro — metadatos para YouTube
 
-Duración del video: {total} · 1920×1080 · 60 fps · archivo a subir: `ASUS_PN64_componentes_por_dentro.mp4` (máster CRF 17, ~21 Mb/s, audio −14 LUFS).
+Duración del video: {total} · 1920×1080 · 60 fps · archivo a subir: `ASUS_PN64_componentes_por_dentro.mp4` (máster x264 preset slow · CRF 16, audio −14 LUFS / ≤ −1 dBTP).
 
 ## Título (opciones, ≤ 70 caracteres visibles)
 1. ASUS PN64 por dentro: así es un mini PC de menos de un litro

@@ -69,13 +69,24 @@ def save_wav16(path, x):
 
 
 def main():
+    global TEMPO
+    tempo = TEMPO or 1.0
+    for _ in range(2):
+        clips = []
+        for i in range(1, len(NAMES) + 1):
+            raw = load_mono(os.path.join(AUD, f'narr_{i:02d}.wav'), tempo)
+            clips.append(tighten_pauses(trim(raw)))
+        total = sum(len(c) for c in clips) / SR
+        if TEMPO is not None or _ == 1 or abs(total - NARR_TARGET) < 1.0:
+            break
+        tempo = max(1.0, min(1.2, tempo * total / NARR_TARGET))
+        print(f'raw narration {total:.1f}s -> tempo {tempo:.3f}')
+    TEMPO = tempo
     durs = []
-    for i, name in enumerate(NAMES, 1):
-        raw = load_mono(os.path.join(AUD, f'narr_{i:02d}.wav'), TEMPO)
-        x = tighten_pauses(trim(raw))
+    for i, (name, x) in enumerate(zip(NAMES, clips), 1):
         save_wav16(os.path.join(AUD, f'narr_{i:02d}_trim.wav'), x)
         durs.append(len(x) / SR)
-        print(f'narr_{i:02d}: raw {len(raw)/SR:5.2f}s -> {len(x)/SR:5.2f}s')
+        print(f'narr_{i:02d}: {len(x)/SR:5.2f}s')
     scenes = [{'name': 'hook', 'start': 0.0, 'end': HOOK_DUR, 'narr_start': None, 'narr_end': None, 'narr_dur': 0.0}]
     start = HOOK_DUR
     for i, name in enumerate(NAMES):

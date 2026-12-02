@@ -1,6 +1,6 @@
 # ASUS PN64 por dentro — metadatos para YouTube
 
-Duración del video: 01:29 · 1920×1080 · 60 fps · archivo a subir: `ASUS_PN64_componentes_por_dentro.mp4` (máster CRF 17, ~21 Mb/s, audio −14 LUFS).
+Duración del video: 01:03 · 1920×1080 · 60 fps · archivo a subir: `ASUS_PN64_componentes_por_dentro.mp4` (máster x264 preset slow · CRF 16, audio −14 LUFS / ≤ −1 dBTP).
 
 ## Título (opciones, ≤ 70 caracteres visibles)
 1. ASUS PN64 por dentro: así es un mini PC de menos de un litro
@@ -16,12 +16,12 @@ Duración del video: 01:29 · 1920×1080 · 60 fps · archivo a subir: `ASUS_PN6
 ⏱ Capítulos
 00:00 ¿Qué hay dentro? (cold open)
 00:02 El mini PC de menos de un litro
-00:13 Despiece virtual
-00:24 Procesador Intel Core 12.ª gen
-00:36 Memoria DDR5
-00:48 Gráfica integrada
-00:59 SSD y almacenamiento
-01:13 Ensamblaje final y cierre
+00:10 Despiece virtual
+00:18 Procesador Intel Core 12.ª gen
+00:26 Memoria DDR5
+00:34 Gráfica integrada
+00:41 SSD y almacenamiento
+00:50 Ensamblaje final y cierre
 
 🔧 Especificaciones (ficha oficial ASUS ExpertCenter PN64)
 • Intel Core 12.ª / 13.ª gen (i3-1220P, i5-12500H, i7-12700H…) · hasta 14 núcleos / 20 hilos · 4,7 GHz Turbo · cTDP 35 W
