@@ -1,4 +1,6 @@
-"""Build timeline.json (scene boundaries driven by narration durations) + trimmed narration wavs."""
+"""Build timeline.json (scene boundaries driven by narration durations) + trimmed narration wavs.
+YouTube edition: a 2.4 s cold open ('hook') precedes the intro (hard smash-cut), and the final scene stores
+cta_t = local time where the 'Suscríbete' sentence starts (detected from the narration pauses)."""
 import os, json, wave, subprocess
 import numpy as np
 import imageio_ffmpeg
@@ -9,15 +11,33 @@ SR = 48000
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 
 NAMES = ['intro', 'despiece', 'cpu', 'ram', 'gpu', 'ssd', 'final']
-OFFSETS = [1.9, 0.7, 0.7, 0.7, 0.7, 0.7, 1.1]   # narration starts this many s after picture start
-TAILS = [1.1, 0.9, 0.9, 0.9, 0.9, 0.9, 4.6]      # time after narration end until scene end
-OVERLAP = 0.5                                      # transition overlap
+HOOK_DUR = 2.4                                      # cold open before the intro (no narration)
+OFFSETS = [0.9, 0.7, 0.7, 0.7, 0.7, 0.7, 1.0]       # narration starts this many s after picture start
+TAILS = [0.9, 0.7, 0.7, 0.7, 0.7, 0.7, 3.6]         # time after narration end until scene end
+OVERLAP = 0.5                                       # transition overlap
+TEMPO = 1.20                                        # pitch-preserving tempo lift (YouTube pacing; voice-02 articulates slowly)
+MAX_PAUSE = 0.18                                    # internal silences longer than this get compressed
 
 
-def load_mono(path):
-    raw = subprocess.run([FF, '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
-                         capture_output=True, check=True).stdout
+def load_mono(path, tempo=1.0):
+    cmd = [FF, '-v', 'error', '-i', path]
+    if tempo != 1.0:
+        cmd += ['-af', f'atempo={tempo}']
+    cmd += ['-f', 'f32le', '-ac', '1', '-ar', str(SR), '-']
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).copy()
+
+
+def tighten_pauses(x, thr_db=-38, max_gap=MAX_PAUSE, min_gap=0.12):
+    """Compress internal silences (>= min_gap) down to max_gap seconds. Cuts happen inside near-silence."""
+    quiet = (np.abs(x) < 10 ** (thr_db / 20)).astype(np.int8)
+    d = np.diff(np.concatenate([[0], quiet, [0]]))
+    st, en = np.where(d == 1)[0], np.where(d == -1)[0]
+    keep = np.ones(len(x), bool); cut = int(max_gap * SR)
+    for a, b in zip(st, en):
+        if (b - a) / SR >= min_gap and b - a > cut:
+            keep[a + cut:b] = False
+    return x[keep]
 
 
 def trim(x, thr_db=-42, pad=0.10):
@@ -33,6 +53,14 @@ def trim(x, thr_db=-42, pad=0.10):
     return y
 
 
+def pauses(x, thr_db=-38, min_gap=0.16):
+    """Internal silences [(t0, t1), ...] longer than min_gap seconds."""
+    quiet = (np.abs(x) < 10 ** (thr_db / 20)).astype(np.int8)
+    d = np.diff(np.concatenate([[0], quiet, [0]]))
+    st, en = np.where(d == 1)[0], np.where(d == -1)[0]
+    return [(a / SR, b / SR) for a, b in zip(st, en) if (b - a) / SR >= min_gap]
+
+
 def save_wav16(path, x):
     x = x / (np.abs(x).max() + 1e-9) * 0.89
     with wave.open(path, 'wb') as w:
@@ -43,18 +71,26 @@ def save_wav16(path, x):
 def main():
     durs = []
     for i, name in enumerate(NAMES, 1):
-        src = os.path.join(AUD, f'narr_{i:02d}.wav')
-        x = trim(load_mono(src))
+        raw = load_mono(os.path.join(AUD, f'narr_{i:02d}.wav'), TEMPO)
+        x = tighten_pauses(trim(raw))
         save_wav16(os.path.join(AUD, f'narr_{i:02d}_trim.wav'), x)
         durs.append(len(x) / SR)
-    scenes = []
-    start = 0.0
+        print(f'narr_{i:02d}: raw {len(raw)/SR:5.2f}s -> {len(x)/SR:5.2f}s')
+    scenes = [{'name': 'hook', 'start': 0.0, 'end': HOOK_DUR, 'narr_start': None, 'narr_end': None, 'narr_dur': 0.0}]
+    start = HOOK_DUR
     for i, name in enumerate(NAMES):
         ns = start + OFFSETS[i]
         ne = ns + durs[i]
         end = ne + TAILS[i]
-        scenes.append({'name': name, 'start': round(start, 3), 'end': round(end, 3),
-                       'narr_start': round(ns, 3), 'narr_end': round(ne, 3), 'narr_dur': round(durs[i], 3)})
+        sc = {'name': name, 'narr': i + 1, 'start': round(start, 3), 'end': round(end, 3),
+              'narr_start': round(ns, 3), 'narr_end': round(ne, 3), 'narr_dur': round(durs[i], 3)}
+        if name == 'intro':
+            sc['cut'] = True          # hard smash-cut from the cold open
+        if name == 'final':
+            x = load_mono(os.path.join(AUD, 'narr_07_trim.wav'))
+            cand = [b for a, b in pauses(x) if b >= 0.5 * durs[i]]
+            sc['cta_t'] = round(OFFSETS[i] + (cand[0] if cand else 0.62 * durs[i]), 3)
+        scenes.append(sc)
         start = end - OVERLAP
     total = scenes[-1]['end']
     tl = {'fps': 60, 'width': 1920, 'height': 1080, 'total': round(total, 3), 'scenes': scenes}
@@ -62,7 +98,8 @@ def main():
         json.dump(tl, f, indent=1)
     print('narration durations:', [round(d, 2) for d in durs], 'sum', round(sum(durs), 2))
     for s in scenes:
-        print(f"{s['name']:9s} start {s['start']:6.2f}  narr {s['narr_start']:6.2f}-{s['narr_end']:6.2f}  end {s['end']:6.2f}")
+        extra = f"  cta_t={s['cta_t']}" if 'cta_t' in s else ('  [cut]' if s.get('cut') else '')
+        print(f"{s['name']:9s} start {s['start']:6.2f}  narr {s['narr_start'] and round(s['narr_start'],2)}-{s['narr_end'] and round(s['narr_end'],2)}  end {s['end']:6.2f}{extra}")
     print('TOTAL', round(total, 2), 's')
 
 

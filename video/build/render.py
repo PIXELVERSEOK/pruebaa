@@ -60,8 +60,9 @@ def main():
     if a.mux:
         os.makedirs(OUT, exist_ok=True)
         final = os.path.join(ROOT, 'ASUS_PN64_componentes_por_dentro.mp4')
-        subprocess.run([FF, '-y', '-loglevel', 'error', '-i', os.path.join(OUT, 'video_only.mp4'), '-i', os.path.join(BUILD, 'audio', 'mix.wav'),
-                        '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+        mix = os.path.join(BUILD, 'audio', 'mix_master.wav' if os.path.exists(os.path.join(BUILD, 'audio', 'mix_master.wav')) else 'mix.wav')
+        subprocess.run([FF, '-y', '-loglevel', 'error', '-i', os.path.join(OUT, 'video_only.mp4'), '-i', mix,
+                        '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000',
                         '-shortest', '-movflags', '+faststart', final], check=True)
         print('mux ok ->', final)
         return

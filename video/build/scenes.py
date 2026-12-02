@@ -134,15 +134,15 @@ def hud_alpha(t, s, base=1.0):
 def hud(c, alpha, idx, name):
     if alpha <= 0.002:
         return
-    y = H - 74
+    y = H - 86
     draw_text(c, f'{idx:02d}', 72, y, alpha * 0.95, 'mono_bold', 26, C['blue'])
     draw_text(c, '/ 07', 118, y + 2, alpha * 0.55, 'mono', 20, C['ice'])
     draw_text(c, name.upper(), 176, y, alpha * 0.85, 'mono_med', 19, C['ice'], tracking=4)
     draw_text(c, 'ASUS · EXPERTCENTER PN64', W - 72, y + 2, alpha * 0.55, 'mono', 17, C['ice'], align='right', tracking=3)
     b = bar(); p = clamp01(STATE['t'] / STATE['total'])
-    blit(c, b, 72 + b.w / 2, H - 44, alpha * 0.14)
+    blit(c, b, 72 + b.w / 2, H - 54, alpha * 0.14)
     wbar = max(2, int(b.w * p))
-    blit(c, Sprite(b.rgba[:, :wbar]), 72 + wbar / 2, H - 44, alpha * 0.95)
+    blit(c, Sprite(b.rgba[:, :wbar]), 72 + wbar / 2, H - 54, alpha * 0.95)
     L = Layer(); a_ = 40
     for (x, sgn) in ((72, 1), (W - 72, -1)):
         L.line([(x, 60), (x + sgn * a_, 60)], 1); L.line([(x, 60), (x, 60 + a_)], 1)
@@ -353,14 +353,41 @@ COMPS = [('cpu', 440, 330, 560, 0.0, 'CPU', 'INTEL CORE · 12.ª GEN'),
 
 
 # ============================================================================= SCENES
+HOOK_COMPS = [('cpu', 430, 300, 450, 0.0, '', ''), ('ram', 1490, 300, 480, 0.9, '', ''),
+              ('ssd', 430, 710, 400, 1.7, '', ''), ('gpu', 1490, 710, 420, 2.6, '', '')]
+
+
+def scene_hook(t, s):
+    """Cold open (2.4 s): exploded composition + '¿QUÉ HAY DENTRO?' then a hard smash-cut into the intro."""
+    dur = s['end'] - s['start']
+    c = new_canvas(t, 1.0, grid=0.12, beam_amt=1.2)
+    push = ease_in_cubic(clamp01((t - (dur - 0.45)) / 0.45))
+    zoom = lerp(1.16, 1.0, ease_out_cubic(t / dur)) * (1 + 0.10 * math.exp(-t * 7)) * (1 + 0.22 * push)
+    hc = (960, 540)
+    a = smoothstep(0, 0.2, t)
+    hv = SPR['hero'].scaled(0.55 * zoom, angle=-1.5 * math.sin(t * 2.0) * push)
+    blit(c, hv.glow(30, C['blue']), hc[0], hc[1], 0.3 + 0.3 * beat(t, 0.5), 'add')
+    blit(c, hv, hc[0], hc[1], a)
+    for i, (key, tx, ty, wdt, ph, lab, sub) in enumerate(HOOK_COMPS):
+        spr = SPR[key]
+        x = hc[0] + (tx - hc[0]) * zoom; y = hc[1] + (ty - hc[1]) * zoom
+        v = spr.scaled(wdt / spr.w * zoom, angle=2.5 * math.sin(t * 0.9 + ph))
+        blit(c, v.glow(26, C['violet'] if i % 2 else C['blue']), x, y, 0.45, 'add')
+        blit(c, v, x, y, a)
+    draw_text(c, 'ASUS EXPERTCENTER PN64', 960, 150, smoothstep(0.3, 0.7, t) * 0.9, 'mono_med', 26, C['blue'], align='center', tracking=10)
+    kinetic_text(c, '¿QUÉ HAY DENTRO?', 960, 905, t, 0.12, stagger=0.035, dur=0.4, size=104, fname='black',
+                 color=C['white'], tracking=4, dy=50, blur=14, glow=C['violet'], glow_gain=0.6, scale_from=1.3)
+    return c
+
+
 def scene_intro(t, s):
     dur = s['end'] - s['start']
-    energy = smoothstep(0.0, 3.0, t)
-    c = new_canvas(t, energy=energy, grid=0.10 * smoothstep(1.0, 4.0, t))
-    zoom = (1.0 + 0.07 * smoothstep(1.5, dur, t)) * STATE['kick']
+    energy = smoothstep(0.0, 1.5, t)
+    c = new_canvas(t, energy=energy, grid=0.10 * smoothstep(0.2, 1.5, t))
+    zoom = (1.0 + 0.07 * smoothstep(0.8, dur, t)) * STATE['kick']
     panx = 12 * math.sin(t * 0.45); pany = 6 * math.sin(t * 0.31 + 1.0)
     cx = 960 + panx * 0.5; cy = 592 + pany * 0.5
-    p = smoothstep(0.9, 2.7, t)
+    p = smoothstep(0.1, 2.0, t)
     if p > 0:
         sc = lerp(1.30, 1.0, ease_out_cubic(p)) * 0.95 * zoom
         blur = (1 - ease_out_cubic(p)) * 16
@@ -379,19 +406,19 @@ def scene_intro(t, s):
             blit(c, v, cx + jx, cy + jy, p)
             r = v.flipped_y().faded(1.5)
             blit(c, r, cx, cy + v.h / 2 + r.h / 2 - 6, p * 0.22)
-        if 2.9 <= t <= 4.2:
-            light_sweep(c, v, cx + jx, cy + jy, lerp(-200, v.w + 200, (t - 2.9) / 1.3), C['ice'], 0.55, 80)
-    draw_text(c, 'ASUS EXPERTCENTER · MINI PC', 960, 108, smoothstep(3.0, 3.6, t) * 0.8, 'mono_med', 22, C['blue'], align='center', tracking=9)
-    kinetic_text(c, 'ASUS PN64', 960, 212, t, 2.4, stagger=0.07, dur=0.7, size=150, fname='extrabold',
+        if 2.1 <= t <= 3.4:
+            light_sweep(c, v, cx + jx, cy + jy, lerp(-200, v.w + 200, (t - 2.1) / 1.3), C['ice'], 0.55, 80)
+    draw_text(c, 'ASUS EXPERTCENTER · MINI PC', 960, 108, smoothstep(2.2, 2.8, t) * 0.8, 'mono_med', 22, C['blue'], align='center', tracking=9)
+    kinetic_text(c, 'ASUS PN64', 960, 212, t, 1.5, stagger=0.07, dur=0.7, size=150, fname='extrabold',
                  color=C['white'], tracking=2, dy=46, blur=14, glow=C['blue'], glow_gain=0.5, scale_from=1.25)
-    kinetic_text(c, 'CONOCE SUS COMPONENTES POR DENTRO', 960, 936, t, 3.6, stagger=0.022, dur=0.5, size=28,
+    kinetic_text(c, 'CONOCE SUS COMPONENTES POR DENTRO', 960, 936, t, 2.7, stagger=0.022, dur=0.5, size=28,
                  fname='mono_med', color=C['ice'], tracking=7, dy=16, blur=6, scale_from=1.0)
-    q = smoothstep(3.4, 4.2, t)
+    q = smoothstep(2.5, 3.3, t)
     if q > 0:
         L = Layer(); tw = 300 * q
         L.line([(960 - 560 - tw, 936), (960 - 560, 936)], 1); L.line([(960 + 560, 936), (960 + 560 + tw, 936)], 1)
         L.finish(c, C['blue'], 0.7 * q, glow=2)
-    hud(c, hud_alpha(t, s, smoothstep(4.5, 6.0, t)), 1, 'INTRO')
+    hud(c, hud_alpha(t, s, smoothstep(3.4, 4.9, t)), 1, 'INTRO')
     return c
 
 
@@ -507,7 +534,7 @@ def scene_ram(t, s):
         L = Layer(); L.rect(140, y + 30, 500, y + 40, fill=46); L.finish(c, C['ice'], 1.0)
         L = Layer(); L.rect(140, y + 30, 140 + 360 * ease_out_cubic(b), y + 40, fill=255); L.finish(c, col, 0.9, glow=3)
     typewriter(c, 'DDR5-4800 MT/s · 2 × SO-DIMM', 140, 736, t, 3.8)
-    typewriter(c, 'Ampliable hasta 64 GB · doble canal', 140, 792, t, 4.6)
+    typewriter(c, 'Ampliable hasta 32 GB · doble canal', 140, 792, t, 4.6)
     ba = smoothstep(3.0, 3.6, t)
     if ba > 0:
         bx0, bx1, by = 1345, 1700, 560
@@ -681,7 +708,7 @@ def scene_final(t, s):
     dur = s['end'] - s['start']
     c = new_canvas(t, 1.0, grid=0.10 * smoothstep(0, 2, t), beam_amt=1.2)
     zoom = lerp(1.02, 0.96, smoothstep(0, dur, t)) * STATE['kick']
-    hc = (960, 592)
+    hc = (960, 570)
     T_HIT = 2.1
     for i, (key, tx, ty, wdt, ph, lab, sub) in enumerate(COMPS):
         t0 = 0.15 + 0.1 * i; p = clamp01((t - t0) / 1.5)
@@ -711,13 +738,15 @@ def scene_final(t, s):
             light_sweep(c, hv, hc[0], hc[1], lerp(-200, hv.w + 200, dt / 1.3), C['ice'], 0.6, 80)
     draw_text(c, 'ASUS EXPERTCENTER', 960, 128, smoothstep(3.0, 3.6, t) * 0.85, 'mono_med', 22, C['blue'], align='center', tracking=10)
     kinetic_text(c, 'PN64', 960, 215, t, 3.1, stagger=0.09, dur=0.7, size=150, fname='extrabold', color=C['white'], tracking=4, dy=46, blur=14, glow=C['violet'], glow_gain=0.5, scale_from=1.25)
-    kinetic_text(c, 'PEQUEÑA POR FUERA · POTENTE POR DENTRO', 960, 936, t, 3.9, stagger=0.02, dur=0.5, size=28, fname='mono_med', color=C['ice'], tracking=6, dy=16, blur=6, scale_from=1.0)
+    kinetic_text(c, 'PEQUEÑA POR FUERA · POTENTE POR DENTRO', 960, 890, t, 3.9, stagger=0.02, dur=0.5, size=28, fname='mono_med', color=C['ice'], tracking=6, dy=16, blur=6, scale_from=1.0)
     items = [('CORE 12.ª GEN', 'cpu'), ('16 GB DDR5', 'ram'), ('INTEL UHD', 'gpu'), ('SSD 480 GB', 'ssd')]
+    cta = s.get('cta_t', 7.6)
+    strip = 1 - smoothstep(cta - 0.4, cta, t)
     for k, (lab, kind) in enumerate(items):
         q = clamp01((t - 4.6 - 0.25 * k) / 0.5)
-        if q <= 0:
+        if q <= 0 or strip <= 0.01:
             continue
-        e = ease_out_back(q); x = 960 + (k - 1.5) * 300; y = 1000
+        e = ease_out_back(q) * strip; x = 960 + (k - 1.5) * 300; y = 966
         L = Layer()
         if kind in ('cpu', 'gpu'):
             L.rect(x - 72, y - 14, x - 44, y + 14, outline=255, w=2, radius=3); L.rect(x - 64, y - 6, x - 52, y + 6, outline=255, w=1)
@@ -727,6 +756,18 @@ def scene_final(t, s):
             L.rect(x - 74, y - 12, x - 42, y + 12, outline=255, w=2, radius=2); L.circle(x - 66, y + 4, 2)
         L.finish(c, C['cyan'], 0.9 * e, glow=3, glow_gain=0.6)
         draw_text(c, lab, x - 30, y, e, 'mono_med', 17, C['ice'], tracking=2)
+    # YouTube CTA: replaces the spec strip when the narration says "Suscríbete" (cta_t from timeline.json)
+    qc = smoothstep(cta, cta + 0.45, t)
+    if qc > 0:
+        pulse = 1 + 0.035 * beat(t, 1.0)
+        pw, phh, py = 480 * pulse, 62 * pulse, 986
+        L = Layer(); L.rect(960 - pw / 2, py - phh / 2, 960 + pw / 2, py + phh / 2, fill=int(40 * qc), outline=255, w=2, radius=31)
+        bx = 960 - pw / 2 + 48
+        L.poly([(bx - 15, py + 8), (bx - 11, py - 7), (bx - 5, py - 15), (bx + 5, py - 15), (bx + 11, py - 7), (bx + 15, py + 8)], fill=None, outline=255, w=2)
+        L.line([(bx - 18, py + 9), (bx + 18, py + 9)], 2); L.circle(bx, py + 16, 3.5)
+        L.finish(c, C['cyan'], qc, glow=4, glow_gain=0.5)
+        draw_text(c, 'SUSCRÍBETE', 960 - pw / 2 + 86, py - 18, qc, 'bold', 30, C['white'], tracking=4)
+        draw_text(c, '¿Qué otro dispositivo abrimos por dentro? Dímelo en los comentarios', 960, 936, qc * 0.85, 'mono', 18, C['ice'], align='center')
     hud(c, hud_alpha(t, s, 1 - smoothstep(2.5, 3.5, t)), 7, 'PN64')
     fade = 1 - smoothstep(dur - 1.4, dur - 0.25, t)
     if fade < 1:
@@ -734,7 +775,7 @@ def scene_final(t, s):
     return c
 
 
-FNS = {'intro': scene_intro, 'despiece': scene_despiece, 'cpu': scene_cpu, 'ram': scene_ram,
+FNS = {'hook': scene_hook, 'intro': scene_intro, 'despiece': scene_despiece, 'cpu': scene_cpu, 'ram': scene_ram,
        'gpu': scene_gpu, 'ssd': scene_ssd, 'final': scene_final}
 SC = TL['scenes']
 
@@ -746,6 +787,12 @@ def render_frame(t, frame):
             j = i
     s = SC[j]; lt = t - s['start']
     STATE['t'] = t; STATE['total'] = TL['total']
+    if s.get('cut') and lt < TR:
+        # hard smash-cut (cold open -> intro): flash + decaying punch-in instead of a crossfade
+        STATE['kick'] = 1 + 0.06 * math.exp(-lt * 8)
+        c = FNS[s['name']](lt, s)
+        c += C['ice'] * (0.55 * math.exp(-lt * 9))
+        return post(c, frame)
     if j > 0 and lt < TR:
         m = clamp01(lt / TR); sm = m * m * (3 - 2 * m)
         STATE['kick'] = 1 + 0.05 * math.sin(math.pi * m)

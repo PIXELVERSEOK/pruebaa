@@ -2,63 +2,80 @@
  "fps": 60,
  "width": 1920,
  "height": 1080,
- "total": 71.574,
+ "total": 89.752,
  "scenes": [
   {
-   "name": "intro",
+   "name": "hook",
    "start": 0.0,
-   "end": 12.11,
-   "narr_start": 1.9,
-   "narr_end": 11.01,
-   "narr_dur": 9.11
+   "end": 2.4,
+   "narr_start": null,
+   "narr_end": null,
+   "narr_dur": 0.0
+  },
+  {
+   "name": "intro",
+   "narr": 1,
+   "start": 2.4,
+   "end": 14.334,
+   "narr_start": 3.3,
+   "narr_end": 13.434,
+   "narr_dur": 10.134,
+   "cut": true
   },
   {
    "name": "despiece",
-   "start": 11.61,
-   "end": 19.073,
-   "narr_start": 12.31,
-   "narr_end": 18.173,
-   "narr_dur": 5.863
+   "narr": 2,
+   "start": 13.834,
+   "end": 24.578,
+   "narr_start": 14.534,
+   "narr_end": 23.878,
+   "narr_dur": 9.344
   },
   {
    "name": "cpu",
-   "start": 18.573,
-   "end": 29.72,
-   "narr_start": 19.273,
-   "narr_end": 28.82,
-   "narr_dur": 9.547
+   "narr": 3,
+   "start": 24.078,
+   "end": 36.702,
+   "narr_start": 24.778,
+   "narr_end": 36.002,
+   "narr_dur": 11.224
   },
   {
    "name": "ram",
-   "start": 29.22,
-   "end": 40.283,
-   "narr_start": 29.92,
-   "narr_end": 39.383,
-   "narr_dur": 9.463
+   "narr": 4,
+   "start": 36.202,
+   "end": 48.895,
+   "narr_start": 36.902,
+   "narr_end": 48.195,
+   "narr_dur": 11.293
   },
   {
    "name": "gpu",
-   "start": 39.783,
-   "end": 51.136,
-   "narr_start": 40.483,
-   "narr_end": 50.236,
-   "narr_dur": 9.753
+   "narr": 5,
+   "start": 48.395,
+   "end": 60.041,
+   "narr_start": 49.095,
+   "narr_end": 59.341,
+   "narr_dur": 10.245
   },
   {
    "name": "ssd",
-   "start": 50.636,
-   "end": 61.136,
-   "narr_start": 51.336,
-   "narr_end": 60.236,
-   "narr_dur": 8.9
+   "narr": 6,
+   "start": 59.541,
+   "end": 73.961,
+   "narr_start": 60.241,
+   "narr_end": 73.261,
+   "narr_dur": 13.02
   },
   {
    "name": "final",
-   "start": 60.636,
-   "end": 71.574,
-   "narr_start": 61.736,
-   "narr_end": 66.974,
-   "narr_dur": 5.238
+   "narr": 7,
+   "start": 73.461,
+   "end": 89.752,
+   "narr_start": 74.461,
+   "narr_end": 86.152,
+   "narr_dur": 11.692,
+   "cta_t": 8.656
   }
  ]
 }

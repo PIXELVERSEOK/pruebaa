@@ -51,7 +51,10 @@ for s in TL['scenes'][1:]:
 
 # 3) narration presence: correlate mix envelope with each narration clip inside its slot
 emix, win = envelope(mono, 0.02)
-for i, s in enumerate(TL['scenes'], 1):
+for s in TL['scenes']:
+    if 'narr' not in s:
+        continue
+    i = s['narr']
     with wave.open(os.path.join(BUILD, 'audio', f'narr_{i:02d}_trim.wav')) as w:
         v = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     if v.ndim > 1 and v.shape[1] > 1:
@@ -69,9 +72,13 @@ for i, s in enumerate(TL['scenes'], 1):
     ok &= r > 0.5
     print(f'{flag} narr {i} {s["name"]:9s} slot {s["narr_start"]:6.2f}-{s["narr_end"]:6.2f}  clip {len(v)/SR:5.2f}s  corr(mix,voice)={r:4.2f}  clip onset {on*1000:.0f} ms')
 
-# 4) beat grid: the kick click + closed hat are the only 2-6 kHz transients ON the beat (16th hats are 125 ms away);
+# 4) beat grid: the kick click + closed hat are the only 7-12 kHz transients ON the beat (16th hats are 125 ms away);
 #    report the per-scene MEDIAN phase (other HF content like SSD crackle only widens the spread, it does not bias the median)
-sos = signal.butter(4, [2000, 6000], 'band', fs=SR, output='sos'); hf = signal.sosfilt(sos, mono)
+sos = signal.butter(4, [7000, 12000], 'band', fs=SR, output='sos')   # kick click + closed hat only (SFX of SSD/GPU live below 6.5 kHz)
+import sys as _sys; _sys.path.insert(0, BUILD); import audio as _audio
+voc_track, _ = _audio.build_narration()
+resid = mono - voc_track[:len(mono)]            # music + SFX only (voice removed) so the voice's presence boost cannot bias the test
+hf = signal.sosfilt(sos, resid)
 env, _ = envelope(hf, 0.005)
 h0 = sc['despiece']['start'] + 0.55; h1 = sc['final']['start']
 rows = []

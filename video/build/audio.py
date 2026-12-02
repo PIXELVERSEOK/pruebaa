@@ -261,10 +261,11 @@ def build_music():
         kt += BEAT
     sub = np.sin(2 * np.pi * np.arange(int(1.2 * SR)) / SR * 55) * np.exp(-np.arange(int(1.2 * SR)) / SR * 3)
     sub = norm(sub.astype(np.float32), 0.5)
-    tt = 0.0
+    ti = SC['intro']['start']
+    tt = ti
     while tt < h0 - 0.5:
         place(mono, sub, tt); tt += 2.0
-    tt = 6.0
+    tt = ti + 3.4
     while tt < h0 - 1.0:
         place(mono, k0, tt, 0.45); tt += 1.0
     duck = np.ones(N, np.float32)
@@ -288,12 +289,16 @@ def build_sfx():
     sfx = np.zeros(N, np.float32)
     for s in TL['scenes'][1:]:
         place(sfx, whoosh(0.9), s['start'] - 0.9 * 0.58, 0.8)
+    ti = SC['intro']['start']
+    place(sfx, impact(), 0.02, 0.8)                      # cold-open hit
+    place(sfx, blip(500, 900, 0.08), 0.12, 0.5)
+    place(sfx, riser(1.1), ti - 1.1, 0.75)               # riser into the smash cut
     n3 = int(3.0 * SR)
     place(sfx, filt(np.random.default_rng(1).standard_normal(n3).astype(np.float32), 'low', 120, 2)
-          * np.linspace(0, 1, n3) ** 2 * np.linspace(1, 0.2, n3), 0.0, 2.5)
-    place(sfx, power_up(0.8), 0.9, 0.7)
-    place(sfx, shimmer(1.8), 2.4, 0.8)
-    place(sfx, blip(700, 1100, 0.09), 3.6, 0.6)
+          * np.linspace(0, 1, n3) ** 2 * np.linspace(1, 0.2, n3), ti - 0.3, 2.5)
+    place(sfx, power_up(0.8), ti + 0.3, 0.7)
+    place(sfx, shimmer(1.8), ti + 1.6, 0.8)
+    place(sfx, blip(700, 1100, 0.09), ti + 2.6, 0.6)
     place(sfx, riser(1.0), SC['despiece']['start'] - 0.3, 0.8)
     h0 = SC['despiece']['start'] + 0.55
     place(sfx, impact(), h0, 0.9)
@@ -319,16 +324,39 @@ def build_sfx():
     place(sfx, chord_stab([NOTE(62), NOTE(65), NOTE(69), NOTE(74)], 3.0), SC['final']['start'] + 3.1, 0.55)
     for k in range(4):
         place(sfx, blip(900 + 100 * k, 1400 + 100 * k, 0.06), SC['final']['start'] + 4.6 + 0.25 * k, 0.45)
+    place(sfx, blip(900, 1500, 0.08), SC['final']['start'] + SC['final'].get('cta_t', 7.6), 0.45)   # CTA blip
     return sfx
+
+
+def voice_chain(x):
+    """Narration processing: HPF, presence lift, de-esser, feed-forward compressor (3:1), steady level."""
+    x = filt(x, 'high', 90, 2)
+    x = x + 0.35 * filt(x, 'band', [2400, 5200], 2)                      # presence / intelligibility
+    sib = filt(x, 'band', [5500, 9500], 2)
+    att = np.exp(-1 / (0.004 * SR)); env = signal.lfilter([1 - att], [1, -att], np.abs(sib)).astype(np.float32)
+    thr = np.percentile(env, 95) + 1e-6
+    red = np.clip(env - thr, 0, None) / thr
+    x = x - sib * np.clip(2.5 * red, 0, 0.7)
+    # compressor
+    ea = np.exp(-1 / (0.004 * SR)); er = np.exp(-1 / (0.13 * SR))
+    e = np.maximum(signal.lfilter([1 - ea], [1, -ea], np.abs(x)), signal.lfilter([1 - er], [1, -er], np.abs(x)))
+    env_db = 20 * np.log10(e + 1e-6); thr_db = -20.0; ratio = 3.0
+    gr = np.maximum(env_db - thr_db, 0) * (1 - 1 / ratio)
+    g = (10 ** (-gr / 20)).astype(np.float32)
+    g = signal.lfilter([1 - er], [1, -er], g).astype(np.float32)       # gain smoothing
+    x = x * g
+    return rms_norm(x, 0.125).astype(np.float32)                        # -18 dBFS RMS
 
 
 def build_narration():
     voc = np.zeros(N, np.float32)
-    for i, s in enumerate(TL['scenes'], 1):
-        p = os.path.join(AUD, f'narr_{i:02d}_trim.wav')
+    for s in TL['scenes']:
+        if 'narr' not in s:
+            continue
+        p = os.path.join(AUD, f'narr_{s["narr"]:02d}_trim.wav')
         with wave.open(p) as w:
             x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
-        place(voc, x, s['narr_start'])
+        place(voc, voice_chain(x), s['narr_start'])
     a = np.abs(voc)
     att = np.exp(-1 / (0.02 * SR)); rel = np.exp(-1 / (0.35 * SR))
     e_fast = signal.lfilter([1 - att], [1, -att], a).astype(np.float32)
