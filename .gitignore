@@ -15,3 +15,11 @@ video/build/audio/*.wav
 *.mp4
 video/dist/*
 !video/dist/ASUS_PN64_componentes_por_dentro.mp4
+# evolabs / layered explainer: intermedios pesados
+evolabs/layered/build/parts/
+evolabs/layered/build/out/
+evolabs/layered/build/stills/
+evolabs/layered/build/audio/*.wav
+evolabs/layered/build/__pycache__/
+evolabs/build/__pycache__/
+!evolabs/layered/Layered_Architecture_1080p60.mp4

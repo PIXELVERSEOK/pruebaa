@@ -1,0 +1,20 @@
+1
+00:00:00,800 --> 00:00:04,299
+Toda aplicación moderna se construye por capas.
+
+2
+00:00:05,600 --> 00:00:10,388
+En la parte superior, la capa de aplicación interactúa con el usuario.
+
+3
+00:00:10,600 --> 00:00:15,124
+Debajo, la lógica de negocio procesa las reglas.
+
+4
+00:00:15,300 --> 00:00:19,662
+Y en la base, la capa de datos guarda la información.
+
+5
+00:00:20,200 --> 00:00:31,127
+Servicios como autenticación, notificaciones y una API Gateway se conectan para que todo funcione de forma segura y escalable.
+

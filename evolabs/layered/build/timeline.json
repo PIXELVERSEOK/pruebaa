@@ -1,0 +1,85 @@
+{
+ "fps": 60,
+ "width": 1920,
+ "height": 1080,
+ "total": 45.0,
+ "vo": [
+  {
+   "i": 1,
+   "start": 0.8,
+   "end": 3.999,
+   "dur": 3.199,
+   "text": "Toda aplicación moderna se construye por capas."
+  },
+  {
+   "i": 2,
+   "start": 5.6,
+   "end": 10.088,
+   "dur": 4.488,
+   "text": "En la parte superior, la capa de aplicación interactúa con el usuario."
+  },
+  {
+   "i": 3,
+   "start": 10.6,
+   "end": 14.824,
+   "dur": 4.224,
+   "text": "Debajo, la lógica de negocio procesa las reglas."
+  },
+  {
+   "i": 4,
+   "start": 15.3,
+   "end": 19.362,
+   "dur": 4.062,
+   "text": "Y en la base, la capa de datos guarda la información."
+  },
+  {
+   "i": 5,
+   "start": 20.2,
+   "end": 30.827,
+   "dur": 10.627,
+   "text": "Servicios como autenticación, notificaciones y una API Gateway se conectan para que todo funcione de forma segura y escalable."
+  }
+ ],
+ "events": {
+  "cube_rise": 0.3,
+  "label_app": 3.0,
+  "L1": 7.2,
+  "L2": 10.95,
+  "L3": 16.6,
+  "M1": 21.503,
+  "M2": 22.778,
+  "M3": 23.736,
+  "connect": 25.387,
+  "surge": 29.912,
+  "sql": 31.4,
+  "nosql": 32.6,
+  "cloud": 33.9,
+  "db_connect": 35.0,
+  "pullback": 40.0,
+  "text1": 41.0,
+  "text2": 41.8,
+  "text3": 42.6
+ },
+ "scenes": [
+  [
+   0,
+   7
+  ],
+  [
+   7,
+   17
+  ],
+  [
+   17,
+   30
+  ],
+  [
+   30,
+   40
+  ],
+  [
+   40,
+   45
+  ]
+ ]
+}
