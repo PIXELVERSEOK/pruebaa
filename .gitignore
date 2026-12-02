@@ -1,0 +1,17 @@
+# vídeo: intermedios pesados y fuentes regenerables (no versionar)
+video/build/fonts/
+# verdes generados con generate_image (no deterministas): se versiona el resultado en assets/cut/
+video/build/assets/raw/
+# derivadas de las 5 JPG del repo vía cutout.py
+video/build/assets/photo/
+video/build/parts/
+video/build/out/
+video/build/stills/
+video/build/__pycache__/
+video/build/audio/*.wav
+# la narración recortada sí se versiona: la TTS no es determinística y timeline.json depende de su duración real
+!video/build/audio/narr_*_trim.wav
+# el máster CRF 17 pesa ~190 MB (GitHub limita a 100 MB por archivo): solo se versiona la versión de distribución
+*.mp4
+video/dist/*
+!video/dist/ASUS_PN64_componentes_por_dentro.mp4

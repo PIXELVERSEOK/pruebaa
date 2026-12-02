@@ -1,0 +1,64 @@
+{
+ "fps": 60,
+ "width": 1920,
+ "height": 1080,
+ "total": 71.574,
+ "scenes": [
+  {
+   "name": "intro",
+   "start": 0.0,
+   "end": 12.11,
+   "narr_start": 1.9,
+   "narr_end": 11.01,
+   "narr_dur": 9.11
+  },
+  {
+   "name": "despiece",
+   "start": 11.61,
+   "end": 19.073,
+   "narr_start": 12.31,
+   "narr_end": 18.173,
+   "narr_dur": 5.863
+  },
+  {
+   "name": "cpu",
+   "start": 18.573,
+   "end": 29.72,
+   "narr_start": 19.273,
+   "narr_end": 28.82,
+   "narr_dur": 9.547
+  },
+  {
+   "name": "ram",
+   "start": 29.22,
+   "end": 40.283,
+   "narr_start": 29.92,
+   "narr_end": 39.383,
+   "narr_dur": 9.463
+  },
+  {
+   "name": "gpu",
+   "start": 39.783,
+   "end": 51.136,
+   "narr_start": 40.483,
+   "narr_end": 50.236,
+   "narr_dur": 9.753
+  },
+  {
+   "name": "ssd",
+   "start": 50.636,
+   "end": 61.136,
+   "narr_start": 51.336,
+   "narr_end": 60.236,
+   "narr_dur": 8.9
+  },
+  {
+   "name": "final",
+   "start": 60.636,
+   "end": 71.574,
+   "narr_start": 61.736,
+   "narr_end": 66.974,
+   "narr_dur": 5.238
+  }
+ ]
+}
