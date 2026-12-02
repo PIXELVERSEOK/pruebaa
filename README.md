@@ -24,6 +24,7 @@ Narración en español, música electrónica a 120 BPM y efectos de sonido sinte
 | `render.py` | Render por chunks a FFmpeg (`--stills`, `--f0/--f1/--out`, `--concat`, `--mux`). |
 | `audio.py` | Música (kick/bajo/pad/arp/hats/clap, sidechain, reverb), SFX sincronizados al timeline y mezcla con ducking bajo la voz. |
 | `qa_audio.py` | Verifica la sincronización de la mezcla contra `timeline.json`. |
+| `serve.py` | Servidor estático del preview con soporte Range y `Content-Disposition: attachment` (descarga directa). |
 
 Flujo: narración (`generate_speech`, voz `voice-01`) → `python3 timeline.py` → `python3 cutout.py` → `python3 audio.py` →
 `python3 render.py --stills …` (QA visual) → `render.py --f0 a --f1 b --out parts/part_XX.mp4 --crf 17` en 4 chunks → `--concat` → `--mux`.
